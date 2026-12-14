@@ -11,6 +11,8 @@ namespace Bobuild\Wp;
 
 use Bobuild\Sync\LinkStore as LinkStorePort;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- these rows live in a plugin table.
+
 /**
  * Maps a Bobuild record on one endpoint to a WordPress post.
  */
@@ -23,9 +25,13 @@ final class LinkStore implements LinkStorePort {
 		global $wpdb;
 
 		$placeholders = implode( ',', array_fill( 0, count( $record_ids ), '%d' ) );
-		$sql          = "SELECT record_id, post_id, content_hash, pending FROM {$this->table()} WHERE sync_id = %s AND endpoint_id = %s AND record_id IN ({$placeholders})";
-		$prepared     = $wpdb->prepare( $sql, array_merge( array( $sync_id, $endpoint_id ), $record_ids ) );
-		$rows         = $wpdb->get_results( $prepared, ARRAY_A );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %d per record id, passed together.
+		$prepared = $wpdb->prepare(
+			"SELECT record_id, post_id, content_hash, pending FROM %i WHERE sync_id = %s AND endpoint_id = %s AND record_id IN ({$placeholders})",
+			array_merge( array( $this->table(), $sync_id, $endpoint_id ), $record_ids )
+		);
+		$rows = $wpdb->get_results( $prepared, ARRAY_A );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$out          = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$out[ (int) $row['record_id'] ] = array(
@@ -44,9 +50,13 @@ final class LinkStore implements LinkStorePort {
 		global $wpdb;
 
 		$placeholders = implode( ',', array_fill( 0, count( $record_ids ), '%d' ) );
-		$sql          = "SELECT record_id, post_id FROM {$this->table()} WHERE sync_id = %s AND endpoint_key = %s AND record_id IN ({$placeholders})";
-		$prepared     = $wpdb->prepare( $sql, array_merge( array( $sync_id, $endpoint_key ), $record_ids ) );
-		$rows         = $wpdb->get_results( $prepared, ARRAY_A );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %d per record id, passed together.
+		$prepared = $wpdb->prepare(
+			"SELECT record_id, post_id FROM %i WHERE sync_id = %s AND endpoint_key = %s AND record_id IN ({$placeholders})",
+			array_merge( array( $this->table(), $sync_id, $endpoint_key ), $record_ids )
+		);
+		$rows = $wpdb->get_results( $prepared, ARRAY_A );
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$out          = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$out[ (int) $row['record_id'] ] = (int) $row['post_id'];
@@ -60,7 +70,8 @@ final class LinkStore implements LinkStorePort {
 		$table    = $this->table();
 		$existing = $wpdb->get_row(
 			$wpdb->prepare(
-				"SELECT id, last_run_id FROM {$table} WHERE sync_id = %s AND endpoint_id = %s AND record_id = %d",
+				'SELECT id, last_run_id FROM %i WHERE sync_id = %s AND endpoint_id = %s AND record_id = %d',
+				$table,
 				$sync_id,
 				$endpoint_id,
 				$record_id
@@ -94,19 +105,35 @@ final class LinkStore implements LinkStorePort {
 		global $wpdb;
 
 		$placeholders = implode( ',', array_fill( 0, count( $record_ids ), '%d' ) );
-		$sql          = "UPDATE {$this->table()} SET last_run_id = %d WHERE sync_id = %s AND endpoint_id = %s AND record_id IN ({$placeholders})";
-		$wpdb->query( $wpdb->prepare( $sql, array_merge( array( $run_id, $sync_id, $endpoint_id ), $record_ids ) ) );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- one %d per record id, passed together.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE %i SET last_run_id = %d WHERE sync_id = %s AND endpoint_id = %s AND record_id IN ({$placeholders})",
+				array_merge( array( $this->table(), $run_id, $sync_id, $endpoint_id ), $record_ids )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 	}
 
 	public function stale( string $sync_id, string $endpoint_id, int $run_id, int $limit ): array {
 		global $wpdb;
 
-		$sql  = "SELECT l.id AS link_id, l.post_id, l.record_id
-			FROM {$this->table()} l
-			LEFT JOIN {$wpdb->postmeta} m ON m.post_id = l.post_id AND m.meta_key = '_bobuild_paused' AND m.meta_value = '1'
-			WHERE l.sync_id = %s AND l.endpoint_id = %s AND l.last_run_id <> %d AND m.meta_id IS NULL
-			LIMIT %d";
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $sync_id, $endpoint_id, $run_id, $limit ), ARRAY_A );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT l.id AS link_id, l.post_id, l.record_id
+				FROM %i l
+				LEFT JOIN %i m ON m.post_id = l.post_id AND m.meta_key = '_bobuild_paused' AND m.meta_value = '1'
+				WHERE l.sync_id = %s AND l.endpoint_id = %s AND l.last_run_id <> %d AND m.meta_id IS NULL
+				LIMIT %d",
+				$this->table(),
+				$wpdb->postmeta,
+				$sync_id,
+				$endpoint_id,
+				$run_id,
+				$limit
+			),
+			ARRAY_A
+		);
 		$out  = array();
 		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
 			$out[] = array(

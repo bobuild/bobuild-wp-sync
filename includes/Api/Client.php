@@ -25,8 +25,10 @@ final class Client {
 		private readonly string $origin,
 		string $api_key
 	) {
+		// phpcs:disable WordPress.WP.AlternativeFunctions.parse_url_parse_url -- this class is also constructed from tests that do not load WordPress.
 		$host = (string) parse_url( $origin, PHP_URL_HOST );
 		$port = parse_url( $origin, PHP_URL_PORT );
+		// phpcs:enable WordPress.WP.AlternativeFunctions.parse_url_parse_url
 		if ( is_int( $port ) ) {
 			$host .= ':' . $port;
 		}
@@ -79,6 +81,7 @@ final class Client {
 		if ( array() === $query ) {
 			return $url;
 		}
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- this class is also constructed from tests that do not load WordPress.
 		$parts = parse_url( $url );
 		$raw   = (string) ( $parts['query'] ?? '' );
 		$extra = array();

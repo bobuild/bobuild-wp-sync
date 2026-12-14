@@ -113,7 +113,8 @@ final class Assets implements AssetStore {
 			return $empty;
 		}
 
-		$name = basename( (string) parse_url( $url, PHP_URL_PATH ) );
+		$parts = wp_parse_url( $url );
+		$name  = basename( is_array( $parts ) ? (string) ( $parts['path'] ?? '' ) : '' );
 		if ( '' === $name ) {
 			$name = 'file';
 		}

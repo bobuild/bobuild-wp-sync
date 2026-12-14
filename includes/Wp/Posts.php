@@ -86,8 +86,8 @@ final class Posts implements PostWriter {
 				'post_status'    => 'any',
 				'posts_per_page' => 50,
 				'fields'         => 'ids',
-				'meta_key'       => '_bobuild_file',
-				'meta_value'     => '1',
+				'meta_key'       => '_bobuild_file', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- only attachments this plugin downloaded.
+				'meta_value'     => '1', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- only attachments this plugin downloaded.
 			)
 		);
 		foreach ( $attachments as $attachment_id ) {

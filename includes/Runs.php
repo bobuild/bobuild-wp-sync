@@ -11,6 +11,8 @@ namespace Bobuild;
 
 use Bobuild\Sync\RunState;
 
+// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- run history lives in a plugin table.
+
 /**
  * Persists run cursors in bobuild_runs.
  */
@@ -41,7 +43,7 @@ final class Runs {
 	public static function load( int $id ): ?RunState {
 		global $wpdb;
 
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' WHERE id = %d', $id ), ARRAY_A );
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', self::table(), $id ), ARRAY_A );
 		if ( ! is_array( $row ) ) {
 			return null;
 		}
@@ -88,7 +90,7 @@ final class Runs {
 	public static function running( string $sync_id ): int {
 		global $wpdb;
 
-		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . self::table() . ' WHERE sync_id = %s AND status = %s ORDER BY id DESC LIMIT 1', $sync_id, 'running' ) );
+		$id = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE sync_id = %s AND status = %s ORDER BY id DESC LIMIT 1', self::table(), $sync_id, 'running' ) );
 		return (int) $id;
 	}
 
@@ -97,7 +99,8 @@ final class Runs {
 
 		$at = $wpdb->get_var(
 			$wpdb->prepare(
-				'SELECT finished_at FROM ' . self::table() . ' WHERE sync_id = %s AND mode = %s AND status = %s ORDER BY id DESC LIMIT 1',
+				'SELECT finished_at FROM %i WHERE sync_id = %s AND mode = %s AND status = %s ORDER BY id DESC LIMIT 1',
+				self::table(),
 				$sync_id,
 				$mode,
 				'complete'
@@ -116,7 +119,7 @@ final class Runs {
 	public static function recent( int $limit = 50 ): array {
 		global $wpdb;
 
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM ' . self::table() . ' ORDER BY id DESC LIMIT %d', $limit ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i ORDER BY id DESC LIMIT %d', self::table(), $limit ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
 	}
 

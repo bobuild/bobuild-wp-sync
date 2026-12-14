@@ -78,6 +78,7 @@ final class Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen switch for a logged-in administrator.
 		$action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '';
 		if ( 'edit' === $action ) {
 			self::edit_sync();
@@ -118,6 +119,7 @@ final class Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen switch for a logged-in administrator.
 		if ( 'edit' === ( isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : '' ) ) {
 			self::edit_connection();
 			return;
@@ -161,6 +163,7 @@ final class Admin {
 	}
 
 	private static function edit_connection(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen switch for a logged-in administrator.
 		$id         = isset( $_GET['id'] ) ? sanitize_text_field( wp_unslash( $_GET['id'] ) ) : '';
 		$connection = '' !== $id ? Repository::connection( $id ) : null;
 		echo '<div class="wrap"><h1>' . esc_html( $connection ? __( 'Edit connection', 'bobuild' ) : __( 'Add connection', 'bobuild' ) ) . '</h1>';
@@ -175,6 +178,7 @@ final class Admin {
 	}
 
 	private static function edit_sync(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only screen switch for a logged-in administrator.
 		$id   = isset( $_GET['id'] ) ? sanitize_text_field( wp_unslash( $_GET['id'] ) ) : '';
 		$sync = '' !== $id ? Repository::sync( $id ) : null;
 		if ( null === $sync ) {
@@ -257,7 +261,9 @@ final class Admin {
 			echo '<option value="' . esc_attr( $status ) . '" ' . selected( (string) $sync['post_status'], $status, false ) . '>' . esc_html( $status ) . '</option>';
 		}
 		echo '</select></td></tr>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- interval_select() escapes its attributes and labels.
 		echo '<tr><th>' . esc_html__( 'Run every', 'bobuild' ) . '</th><td>' . self::interval_select( 'interval', (string) ( $sync['interval'] ?? 'hourly' ) ) . '</td></tr>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- interval_select() escapes its attributes and labels.
 		echo '<tr><th>' . esc_html__( 'Full run every', 'bobuild' ) . '</th><td>' . self::interval_select( 'full_interval', (string) ( $sync['full_interval'] ?? 'daily' ), true ) . '<p class="description">' . esc_html__( 'A full run is the one that removes missing posts. With a modified-at field, the regular run only fetches records changed since last time. Without that field, Run every reads the whole endpoint and Full run every is unused.', 'bobuild' ) . '</p></td></tr>';
 		echo '<tr><th><label for="bobuild-modified">' . esc_html__( 'Modified-at field', 'bobuild' ) . '</label></th><td><input name="modified_field" id="bobuild-modified" value="' . esc_attr( (string) ( $sync['modified_field'] ?? '' ) ) . '"><p class="description">' . esc_html__( 'JSON key of a datetime the endpoint accepts as a filter. Leave empty to read the whole endpoint every time. Use the same timezone in WordPress and in the Bobuild app.', 'bobuild' ) . '</p></td></tr>';
 		echo '<tr><th>' . esc_html__( 'Run after', 'bobuild' ) . '</th><td><select name="run_after"><option value="">' . esc_html__( 'Nothing', 'bobuild' ) . '</option>';
@@ -277,6 +283,7 @@ final class Admin {
 		echo '<p class="description">' . esc_html__( 'Several apps that expose the same fields can feed this post type. Choose a List path from the API description for that connection. The path is stored without the /_api prefix. The endpoint key is yours (a year, a region, a brand). Related syncs must use the same key for the same app.', 'bobuild' ) . '</p>';
 		echo '<table class="bobuild-rows"><thead><tr><th>' . esc_html__( 'Connection', 'bobuild' ) . '</th><th>' . esc_html__( 'Path', 'bobuild' ) . '</th><th>' . esc_html__( 'Endpoint key', 'bobuild' ) . '</th></tr></thead><tbody id="bobuild-endpoints">';
 		foreach ( array_values( (array) $sync['endpoints'] ) as $index => $endpoint ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- endpoint_row() escapes its attributes and text.
 			echo self::endpoint_row( (string) $index, is_array( $endpoint ) ? $endpoint : array() );
 		}
 		echo '</tbody></table><p><button type="button" class="button" data-bobuild-add="#bobuild-endpoints" data-bobuild-template="#bobuild-endpoint-template">' . esc_html__( 'Add endpoint', 'bobuild' ) . '</button> ';
@@ -287,6 +294,7 @@ final class Admin {
 		echo '<table class="bobuild-rows bobuild-fields"><colgroup><col><col class="bobuild-sample"><col><col></colgroup><thead><tr><th>' . esc_html__( 'JSON key', 'bobuild' ) . '</th><th>' . esc_html__( 'Sample', 'bobuild' ) . '</th><th>' . esc_html__( 'WordPress field', 'bobuild' ) . '</th><th>' . esc_html__( 'Details', 'bobuild' ) . '</th></tr></thead><tbody id="bobuild-mappings">';
 		$post_type = (string) $sync['post_type'];
 		foreach ( self::editor_mappings( $sync ) as $index => $mapping ) {
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- mapping_row() escapes its attributes and text.
 			echo self::mapping_row( (string) $index, $mapping, $samples, $post_type );
 		}
 		echo '</tbody></table><p><button type="button" class="button" data-bobuild-add="#bobuild-mappings" data-bobuild-template="#bobuild-mapping-template">' . esc_html__( 'Add field', 'bobuild' ) . '</button></p></div>';
@@ -306,8 +314,11 @@ final class Admin {
 		echo '<button class="button" name="bobuild_action" value="regen">' . esc_html__( 'Regenerate run URL', 'bobuild' ) . '</button>';
 		echo '</p></form>';
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- endpoint_row() escapes its attributes and text.
 		echo '<template id="bobuild-endpoint-template">' . self::endpoint_row( '__i__', array() ) . '</template>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode() produces JSON for a script block.
 		echo '<script type="application/json" id="bobuild-catalog">' . wp_json_encode( self::catalogs() ) . '</script>';
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- mapping_row() escapes its attributes and text.
 		echo '<template id="bobuild-mapping-template">' . self::mapping_row( '__i__', array( 'target' => 'meta' ), array(), $post_type ) . '</template>';
 		$choices = self::field_choices( $post_type );
 		echo '<datalist id="bobuild-meta-keys">';
@@ -548,9 +559,12 @@ final class Admin {
 		}
 		if ( '' !== $post_type ) {
 			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- suggestions for existing public meta keys on this post type.
 			$found = $wpdb->get_col(
 				$wpdb->prepare(
-					"SELECT DISTINCT pm.meta_key FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type = %s AND pm.meta_key NOT LIKE %s ORDER BY pm.meta_key ASC LIMIT 300",
+					'SELECT DISTINCT pm.meta_key FROM %i pm INNER JOIN %i p ON p.ID = pm.post_id WHERE p.post_type = %s AND pm.meta_key NOT LIKE %s ORDER BY pm.meta_key ASC LIMIT 300',
+					$wpdb->postmeta,
+					$wpdb->posts,
 					$post_type,
 					$wpdb->esc_like( '_' ) . '%'
 				)
@@ -729,6 +743,7 @@ final class Admin {
 	}
 
 	public static function save_connection(): void {
+		check_admin_referer( 'bobuild_save_connection' );
 		self::guard( 'bobuild_save_connection' );
 		$id        = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
 		$existing  = '' !== $id ? Repository::connection( $id ) : null;
@@ -764,6 +779,7 @@ final class Admin {
 	}
 
 	public static function delete_connection(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the id is part of the nonce action verified below.
 		$id = isset( $_GET['id'] ) ? sanitize_text_field( wp_unslash( $_GET['id'] ) ) : '';
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You cannot delete this connection.', 'bobuild' ) );
@@ -775,6 +791,7 @@ final class Admin {
 	}
 
 	public static function save_sync(): void {
+		check_admin_referer( 'bobuild_sync' );
 		self::guard( 'bobuild_sync' );
 		$built = self::sync_from_post();
 		if ( is_string( $built ) ) {
@@ -808,6 +825,7 @@ final class Admin {
 	}
 
 	public static function delete_sync(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the id is part of the nonce action verified below.
 		$id = isset( $_GET['id'] ) ? sanitize_text_field( wp_unslash( $_GET['id'] ) ) : '';
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_die( esc_html__( 'You cannot delete this sync.', 'bobuild' ) );
@@ -819,6 +837,7 @@ final class Admin {
 	}
 
 	public static function run_sync(): void {
+		check_admin_referer( 'bobuild_run_sync' );
 		self::guard( 'bobuild_run_sync' );
 		$id   = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
 		$mode = isset( $_POST['mode'] ) && 'incremental' === sanitize_key( wp_unslash( $_POST['mode'] ) ) ? 'incremental' : 'full';
@@ -829,6 +848,7 @@ final class Admin {
 	}
 
 	public static function uninstall_pref(): void {
+		check_admin_referer( 'bobuild_uninstall_pref' );
 		self::guard( 'bobuild_uninstall_pref' );
 		update_option( 'bobuild_delete_posts', isset( $_POST['bobuild_delete_posts'] ) ? '1' : '0', false );
 		self::notice( 'success', __( 'Settings saved.', 'bobuild' ) );
@@ -1062,6 +1082,7 @@ final class Admin {
 	 * @return array<string,mixed>|string
 	 */
 	private static function sync_from_post(): array|string {
+		check_admin_referer( 'bobuild_sync' );
 		$id       = isset( $_POST['id'] ) ? sanitize_text_field( wp_unslash( $_POST['id'] ) ) : '';
 		$existing = '' !== $id ? Repository::sync( $id ) : null;
 		$name = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
@@ -1084,7 +1105,7 @@ final class Admin {
 		}
 		$endpoints = array();
 		$keys      = array();
-		$posted    = isset( $_POST['endpoints'] ) && is_array( $_POST['endpoints'] ) ? wp_unslash( $_POST['endpoints'] ) : array();
+		$posted = isset( $_POST['endpoints'] ) && is_array( $_POST['endpoints'] ) ? map_deep( wp_unslash( $_POST['endpoints'] ), 'sanitize_text_field' ) : array();
 		foreach ( $posted as $endpoint ) {
 			if ( ! is_array( $endpoint ) ) {
 				continue;
@@ -1110,7 +1131,7 @@ final class Admin {
 		$mappings    = array();
 		$ignored     = array();
 		$posted_keys = array();
-		$posted_m    = isset( $_POST['mappings'] ) && is_array( $_POST['mappings'] ) ? wp_unslash( $_POST['mappings'] ) : array();
+		$posted_m = isset( $_POST['mappings'] ) && is_array( $_POST['mappings'] ) ? map_deep( wp_unslash( $_POST['mappings'] ), 'sanitize_text_field' ) : array();
 		foreach ( $posted_m as $mapping ) {
 			if ( ! is_array( $mapping ) ) {
 				continue;
@@ -1142,7 +1163,7 @@ final class Admin {
 			$mappings[] = array(
 				'key'           => $key,
 				'target'        => $target,
-				'meta_key'      => sanitize_key( (string) ( $mapping['meta_key'] ?? '' ) ),
+				'meta_key'      => sanitize_key( (string) ( $mapping['meta_key'] ?? '' ) ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- mapping option, not a query.
 				'taxonomy'      => sanitize_key( (string) ( $mapping['taxonomy'] ?? '' ) ),
 				'field'         => sanitize_text_field( (string) ( $mapping['field'] ?? '' ) ),
 				'alt_key'       => sanitize_text_field( (string) ( $mapping['alt_key'] ?? '' ) ),
@@ -1177,7 +1198,7 @@ final class Admin {
 		if ( ! in_array( $status, array( 'publish', 'draft', 'pending', 'private' ), true ) ) {
 			$status = 'publish';
 		}
-		$run_after = sanitize_text_field( (string) ( $_POST['run_after'] ?? '' ) );
+		$run_after = isset( $_POST['run_after'] ) ? sanitize_text_field( wp_unslash( $_POST['run_after'] ) ) : '';
 		$summary   = array();
 		foreach ( Repository::syncs() as $other ) {
 			if ( (string) $other['id'] === $id ) {
@@ -1215,7 +1236,7 @@ final class Admin {
 			'singular'                => isset( $_POST['singular'] ) ? sanitize_text_field( wp_unslash( $_POST['singular'] ) ) : '',
 			'plural'                  => isset( $_POST['plural'] ) ? sanitize_text_field( wp_unslash( $_POST['plural'] ) ) : '',
 			'strategy'                => $strategy,
-			'author'                  => isset( $_POST['author'] ) ? (int) $_POST['author'] : 0,
+			'author'                  => isset( $_POST['author'] ) ? absint( wp_unslash( $_POST['author'] ) ) : 0,
 			'post_status'             => $status,
 			'interval'                => sanitize_key( (string) ( $_POST['interval'] ?? 'hourly' ) ),
 			'full_interval'           => sanitize_key( (string) ( $_POST['full_interval'] ?? 'daily' ) ),

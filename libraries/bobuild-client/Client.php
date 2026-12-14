@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are not HTML.
+// phpcs:disable WordPress.WP.AlternativeFunctions -- this library also runs outside WordPress.
+
 namespace Bobuild;
 
 use Bobuild\Exception\ApiException;

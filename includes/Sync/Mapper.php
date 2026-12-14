@@ -54,6 +54,7 @@ final class Mapper {
 			return $out;
 		}
 		if ( is_string( $value ) && preg_match( '#^https?://#i', $value ) ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url -- hashing runs in tests without WordPress loaded.
 			$parts = parse_url( $value );
 			if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
 				return $value;
@@ -227,7 +228,7 @@ final class Mapper {
 		return array(
 			'key'           => $key,
 			'target'        => $target,
-			'meta_key'      => 'meta' === $target || 'relation' === $target ? $machine : '',
+			'meta_key'      => 'meta' === $target || 'relation' === $target ? $machine : '', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- mapping option, not a query.
 			'taxonomy'      => 'taxonomy' === $target ? substr( $machine, 0, 32 ) : '',
 			'field'         => '',
 			'alt_key'       => '',

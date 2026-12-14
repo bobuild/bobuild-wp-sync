@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+// phpcs:disable WordPress.Security.EscapeOutput.ExceptionNotEscaped -- exception messages are not HTML.
+// phpcs:disable WordPress.WP.AlternativeFunctions -- curl is the transport used when WordPress is not loaded.
+
 namespace Bobuild;
 
 use Bobuild\Exception\ApiException;

@@ -5,7 +5,6 @@
  * Version: 0.1.0
  * Requires at least: 6.9
  * Requires PHP: 8.1
- * Tested up to: 7.2
  * Author: Bobuild
  * Author URI: https://bobuild.com/
  * License: MIT
