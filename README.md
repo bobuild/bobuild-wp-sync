@@ -10,6 +10,8 @@ A **connection** is one Bobuild app: its host, such as `yourapp.bobuild.com`, an
 
 A **sync** is one WordPress post type, one field mapping, and a schedule. The post type can be one the plugin registers, or one the site already has.
 
+![Add sync: name a post type, or use one the site already has, and choose the schedule.](assets/add-sync.jpg)
+
 An **endpoint** is a List path on a connection, such as `/items`, plus an **endpoint key** you choose (`2025`, `eu`, `brand-a`). A sync can include several endpoints when they return the same fields. That is how a set of apps — one per year, region, or brand — feeds a single post type. The same Bobuild record id on two endpoints becomes two posts. The endpoint key tells those posts apart, and it is how a relation on one sync finds the matching post on another. You can store the key as a term in a taxonomy you name. Leave that taxonomy empty and the key is used only to match records.
 
 ## Map the fields
@@ -97,6 +99,8 @@ docker compose run --rm wpcli plugin install advanced-custom-fields --activate
 ```
 
 Install Advanced Custom Fields, Meta Box, or an SEO plugin the same way when you want to try those mapping targets. The base site is a plain WordPress.
+
+`make dist` writes `dist/bobuild-<version>.zip` for the WordPress.org upload. The archive contains the `bobuild/` folder: the plugin file, readme, licenses, `includes/`, and the bundled libraries. Tests, Docker, Composer, and environment files stay out.
 
 The sync tests do not need that site:
 
