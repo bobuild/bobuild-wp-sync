@@ -1111,7 +1111,7 @@ final class Admin {
 				continue;
 			}
 			$path = Support::path( sanitize_text_field( (string) ( $endpoint['path'] ?? '' ) ) );
-			$key  = sanitize_key( (string) ( $endpoint['key'] ?? '' ) );
+			$key  = substr( sanitize_key( (string) ( $endpoint['key'] ?? '' ) ), 0, 100 );
 			$conn = sanitize_text_field( (string) ( $endpoint['connection_id'] ?? '' ) );
 			if ( '' === $path || '/' === $path || '' === $key || '' === $conn ) {
 				continue;

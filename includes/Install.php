@@ -14,6 +14,8 @@ namespace Bobuild;
  */
 final class Install {
 
+	public const DB_VERSION = '2';
+
 	public static function activate(): void {
 		self::tables();
 		add_option( Repository::SYNCS, array(), '', true );
@@ -36,7 +38,7 @@ final class Install {
 				id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 				sync_id varchar(32) NOT NULL,
 				endpoint_id varchar(32) NOT NULL,
-				endpoint_key varchar(191) NOT NULL DEFAULT '',
+				endpoint_key varchar(100) NOT NULL DEFAULT '',
 				record_id bigint(20) unsigned NOT NULL,
 				post_id bigint(20) unsigned NOT NULL,
 				content_hash char(64) NOT NULL DEFAULT '',
@@ -70,6 +72,16 @@ final class Install {
 			) {$charset};"
 		);
 
-		update_option( 'bobuild_db_version', '1', false );
+		if ( self::table_exists( $links ) && self::table_exists( $runs ) ) {
+			update_option( 'bobuild_db_version', self::DB_VERSION, false );
+		}
+	}
+
+	private static function table_exists( string $table ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the schema version is recorded only after both plugin tables exist.
+		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+		return $found === $table;
 	}
 }

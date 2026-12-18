@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Bobuild
  * Description: Publish records from a Bobuild app as WordPress posts and keep them up to date.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires at least: 6.9
  * Requires PHP: 8.1
  * Author: Bobuild
@@ -21,8 +21,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'BOBUILD_FILE', __FILE__ );
-define( 'BOBUILD_VERSION', '0.1.0' );
+define( 'BOBUILD_VERSION', '0.1.1' );
 
+// Bundled Action Scheduler. Its loader registers 4.2.0 and initializes only the newest copy on the site, so another plugin can bundle it too.
 $bobuild_scheduler = __DIR__ . '/libraries/action-scheduler/action-scheduler.php';
 if ( is_readable( $bobuild_scheduler ) ) {
 	require_once $bobuild_scheduler;
@@ -50,7 +51,7 @@ register_activation_hook( __FILE__, array( \Bobuild\Install::class, 'activate' )
 add_action(
 	'plugins_loaded',
 	static function (): void {
-		if ( '1' !== (string) get_option( 'bobuild_db_version' ) ) {
+		if ( \Bobuild\Install::DB_VERSION !== (string) get_option( 'bobuild_db_version' ) ) {
 			\Bobuild\Install::tables();
 		}
 		\Bobuild\PostTypes::hooks();

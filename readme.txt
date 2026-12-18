@@ -4,7 +4,7 @@ Tags: bobuild, sync, import, custom post types
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 
@@ -54,6 +54,9 @@ No. Bobuild is the source for mapped fields. Pause a post to keep a local edit.
 On the List endpoint in Bobuild. The filter and the field list live there.
 
 == Changelog ==
+
+= 0.1.1 =
+* The links table index fits the 767-byte InnoDB limit.
 
 = 0.1.0 =
 * Initial release.
